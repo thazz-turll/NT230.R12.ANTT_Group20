@@ -1,0 +1,17 @@
+﻿<Sysmon schemaversion="4.90">
+  <HashAlgorithms>SHA256</HashAlgorithms>
+  <CheckRevocation/>
+  <EventFiltering>
+    <RuleGroup name="DLL_Sideloading_Capture" groupRelation="or">
+      <!-- Process Create (Event ID 1) -->
+      <ProcessCreate onmatch="include">
+        <Image condition="end with">LoaderApp.exe</Image>
+      </ProcessCreate>
+
+      <!-- Image Load / Module Load (Event ID 7) -->
+      <ImageLoad onmatch="include">
+        <Image condition="end with">LoaderApp.exe</Image>
+      </ImageLoad>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>
