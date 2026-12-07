@@ -1,5 +1,4 @@
 # NT230.R12.ANTT_Group20
-# D01 – Analyst (Người 3)
 
 ## Công việc
 1. Nhận CSV đã gắn nhãn từ Collector; kiểm tra `run_id`, `variant`, `label` và feature.
