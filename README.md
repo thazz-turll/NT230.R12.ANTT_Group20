@@ -55,3 +55,51 @@ Sử dụng `analyst_real.py` cho file `dll_sideloading_dataset_real.csv`. Bộ 
 ```powershell
 py analyst_real.py --input dll_sideloading_dataset_real.csv --output real_results
 ```
+
+
+DLL-SideLoading-Detection-PoC/
+├── README.md                          # Tổng quan đề tài, sơ đồ kiến trúc, hướng dẫn tái lập & checklist an toàn
+├── .gitignore                         # Loại trừ các file nhị phân tạm (.exe, .dll, .res, .pml) tránh lỗi upload/cảnh báo AV
+│
+├── 01_poc_builder/                    # [Người 1 - Builder] Mã nguồn C++ và tài nguyên biên dịch PoC
+│   ├── src/
+│   │   ├── LoaderApp.cpp              # Ứng dụng nạn nhân gọi LoadLibraryA("target.dll") bằng đường dẫn tương đối
+│   │   ├── target_benign.cpp          # DLL sạch đối chứng
+│   │   ├── target_marker_v1.cpp       # Biến thể 1: Basic Marker ghi log ra Temp
+│   │   ├── target_marker_v2.cpp       # Biến thể 2: DLL Proxying nạp nối tiếp target_real.dll
+│   │   ├── target_marker_v3.cpp       # Biến thể 3: Metadata Spoofing
+│   │   └── metadata.rc                # Resource script giả mạo CompanyName & OriginalFilename cho V3
+│   ├── scripts/
+│   │   ├── build_all.bat              # Script tự động biên dịch EXE, DLL và nối tài nguyên metadata.res
+│   │   └── sign_benign.ps1            # Script PowerShell tạo chứng chỉ UITBenignCorp và ký số bằng signtool
+│   └── hashes_sha256.txt              # Danh sách mã băm SHA-256 chuẩn của 5 tệp thực thi
+│
+├── 02_telemetry_collector/            # [Người 2 - Collector] Cấu hình giám sát & tự động hóa thu thập log
+│   ├── config/
+│   │   └── sysmon_config.xml          # Cấu hình Sysmon bắt Event ID 1 & 7 kèm SHA256 lọc theo LoaderApp.exe
+│   ├── scripts/
+│   │   ├── run_experiments.py         # Tự động chạy 4 kịch bản x 30 lần (120 runs) trong VM cô lập
+│   │   └── parse_logs.py              # Chuyển đổi log EVTX/XML sang CSV và trích xuất 4 đặc trưng
+│   └── raw_logs_sample/               # Mẫu log tiêu biểu phục vụ kiểm chứng (không đẩy file .pml quá nặng)
+│       ├── sysmon_events.xml          # Nhật ký Sysmon xuất từ wevtutil
+│       ├── sysmon_dataset.evtx        # File sự kiện Sysmon gốc
+│       └── poc_marker.txt             # Dấu vết thực thi an toàn của V1, V2, V3
+│
+├── 03_detector_analyst/               # [Người 3 - Analyst] Bộ phát hiện & đánh giá thực nghiệm
+│   ├── analyst_real.py                # Mã nguồn huấn luyện & đánh giá 4 mô hình (Naive, RuleBased, DT, RF)
+│   ├── requirements.txt               # Các thư viện Python cần thiết (pandas, scikit-learn, matplotlib...)
+│   ├── dataset/
+│   │   └── dll_sideloading_dataset_real.csv  # Bộ dữ liệu 1.402 bản ghi Event ID 7 đã gán nhãn
+│   └── results/                       # Kết quả định lượng xuất ra từ thực nghiệm
+│       ├── metrics.csv                # Bảng Precision, Recall, F1, FPR của 4 bộ phát hiện
+│       ├── metrics.png                # Biểu đồ trực quan so sánh hiệu năng
+│       ├── scenario_breakdown.csv     # Kết quả chi tiết theo từng kịch bản (Benign, MinGW, V1, V2, V3)
+│       ├── ablation.csv               # Kết quả đánh giá đóng góp đặc trưng (Ablation Study)
+│       ├── RandomForest_importance.csv# Trọng số quan trọng của 4 đặc trưng
+│       ├── test_predictions.csv       # Chi tiết dự đoán trên 420 sự kiện tập kiểm thử
+│       └── metadata.json              # Siêu dữ liệu thông số chia tập Train/Test (84/36 runs)
+│
+└── docs/                              # Báo cáo, slide thuyết trình & minh chứng hình ảnh/video
+    ├── Bao_cao_tong_hop_D01.pdf       # Báo cáo hoàn chỉnh đã ghép đủ 3 phần
+    ├── Slide_thuyet_trinh_D01.pptx    # Bộ slide 14 trang
+    └── evidence/                      # Ảnh chụp màn hình (VM Host-Only, signtool, Sysmon Event 7) & link video demo[cite: 1, 2, 3]
