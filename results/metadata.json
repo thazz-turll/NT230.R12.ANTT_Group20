@@ -1,0 +1,37 @@
+{
+  "total_records": 1402,
+  "total_runs": 120,
+  "train_rows": 982,
+  "test_rows": 420,
+  "train_runs": 84,
+  "test_runs": 36,
+  "train_scenario_runs": {
+    "Benign": 21,
+    "Variant_1": 21,
+    "Variant_2": 21,
+    "Variant_3": 21
+  },
+  "test_scenario_runs": {
+    "Benign": 9,
+    "Variant_1": 9,
+    "Variant_2": 9,
+    "Variant_3": 9
+  },
+  "scenario_rows": {
+    "OS_Dependency": 720,
+    "ThirdParty_Dependency": 532,
+    "Variant_2": 60,
+    "Benign": 30,
+    "Variant_1": 30,
+    "Variant_3": 30
+  },
+  "positive_rows": 120,
+  "source_file": "dll_sideloading_dataset_real.csv",
+  "limitations": [
+    "ProcessId used as run identifier only after verifying single experimental session",
+    "Only four controlled scenarios; repeated fixed DLL hashes may make metrics optimistic",
+    "is_proxy_load and hash_mismatch are engineered fields; must document independent derivation",
+    "No Sysmon/Defender baseline alerts provided",
+    "Reported scores are event-level, not incident-level"
+  ]
+}

@@ -1,0 +1,5 @@
+detector,n,TP,FP,TN,FN,precision,recall,f1,FPR,accuracy
+NaiveUnsignedPath,420,27,159,225,9,0.14516,0.75,0.24324,0.41406,0.6
+RuleBased,420,36,0,384,0,1.0,1.0,1.0,0.0,1.0
+DecisionTree,420,36,0,384,0,1.0,1.0,1.0,0.0,1.0
+RandomForest,420,36,0,384,0,1.0,1.0,1.0,0.0,1.0
